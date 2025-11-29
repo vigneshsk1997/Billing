@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Billing</title>
+    <script>
+        function addForm() {
+            let totalForms = document.getElementById("id_form-TOTAL_FORMS");
+            let formCount = parseInt(totalForms.value);
+
+            let container = document.getElementById("formset-container");
+            let template = document.getElementById("empty-form").innerHTML.replace(/__prefix__/g, formCount);
+
+            let newDiv = document.createElement("div");
+            newDiv.innerHTML = template;
+            container.appendChild(newDiv);
+
+            totalForms.value = formCount + 1;
+        }
+    </script>
+</head>
+
+<body>
+
+<h1>Billing Page</h1>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <label>Email:</label>
+    {{ form.customer_email }} <br><br>
+
+    <label>Paid Amount:</label>
+    {{ form.paid_amount }} <br><br>
+
+    <h3>Items</h3>
+
+    {{ formset.management_form }}
+
+    <div id="formset-container">
+        {% for f in formset %}
+        <div class="item-form">
+
+            <label>Product:</label>
+            <select name="form-{{ forloop.counter0 }}-product_id">
+                {% for p in products %}
+                    <option value="{{ p.product_id }}">{{ p.name }} ({{ p.product_id }})</option>
+                {% endfor %}
+            </select>
+
+            <label>Qty:</label>
+            <input type="number" name="form-{{ forloop.counter0 }}-quantity" min="1">
+
+        </div>
+        {% endfor %}
+    </div>
+
+    <button type="button" onclick="addForm()">Add Item</button>
+    <br><br>
+
+    <button type="submit">Generate Bill</button>
+</form>
+
+
+
+<div id="empty-form" style="display:none;">
+    <label>Product:</label>
+    <select name="form-__prefix__-product_id">
+        {% for p in products %}
+        <option value="{{ p.product_id }}">{{ p.name }} ({{ p.product_id }})</option>
+        {% endfor %}
+    </select>
+
+    <label>Qty:</label>
+    <input type="number" name="form-__prefix__-quantity" min="1">
+</div>
+
+</body>
+</html>

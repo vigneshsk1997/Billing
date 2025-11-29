@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Invoice</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+
+        .container {
+            width: 800px;
+            margin: auto;
+            border: 1px solid #000;
+            padding: 20px;
+        }
+
+        h2, h3 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        table th, table td {
+            border: 1px solid #000;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .totals-section {
+            margin-top: 20px;
+            padding-left: 400px;
+            font-size: 16px;
+            line-height: 28px;
+        }
+
+        .denom-table {
+            width: 250px;
+            margin-top: 20px;
+        }
+
+        .footer-section {
+            margin-top: 30px;
+        }
+    </style>
+</head>
+
+<body>
+{% load mathfilters %}
+<div class="container">
+
+    <h2>Billing Page</h2>
+
+    <h3>Customer Email</h3>
+    <p style="text-align:center;">{{ purchase.customer_email }}</p>
+
+    <h3>Bill Section</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Product ID</th>
+                <th>Unit Price</th>
+                <th>Quantity</th>
+                <th>Purchase Price</th>
+                <th>Tax %</th>
+                <th>Tax Payable</th>
+                <th>Total Price</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.product.product_id }}</td>
+                <td>{{ item.unit_price }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.unit_price|floatformat:2 }}</td>
+
+                <td>{{ item.tax_percentage }}</td>
+                <td>
+                    {{ item.unit_price|mul:item.tax_percentage|div:100|floatformat:2 }}
+                </td>
+
+                <td>
+                    {{ item.unit_price|mul:item.quantity|floatformat:2 }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- TOTALS -->
+    <div class="totals-section">
+        <p><b>Total price without tax:</b> {{ purchase.sub_total }}</p>
+        <p><b>Total tax payable:</b> {{ purchase.tax_total }}</p>
+        <p><b>Net price of the purchased items:</b> {{ purchase.grand_total }}</p>
+        <p><b>Rounded down value:</b> {{ purchase.grand_total|floatformat:0 }}</p>
+        <p><b>Balance payable to the customer:</b> {{ purchase.change_amount }}</p>
+    </div>
+
+    
+    <div class="footer-section">
+        <h3>Balance Denomination:</h3>
+
+        <table class="denom-table">
+            <thead>
+                <tr>
+                    <th>Value</th>
+                    <th>Count</th>
+                </tr>
+            </thead>
+          
+            <tbody>
+                {% if change_amount == 0 %}
+                    <tr>
+                        <td colspan="2" style="text-align:center;">No change to return</td>
+                    </tr>
+                {% elif denom_map %}
+                    {% for val, count in denom_map.items %}
+                    <tr>
+                        <td>{{ val }}</td>
+                        <td>{{ count }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="2" style="text-align:center;">Exact change cannot be provided with available denominations</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>
+
